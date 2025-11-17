@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Présentation 3D : L'Interaction Forte</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            color: #333;
+            overflow: hidden;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 300px;
+            z-index: 100;
+        }
+        #controls {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        button {
+            margin: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        #explanation {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 5px;
+            max-width: 250px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h2>Présentation 3D : L'Interaction Forte</h2>
+        <p>Cliquez sur les boutons pour explorer les sections.</p>
+    </div>
+    <div id="controls">
+        <button id="introBtn">Introduction</button>
+        <button id="nucleusBtn">Noyau Atomique</button>
+        <button id="particlesBtn">Particules</button>
+        <button id="characteristicsBtn">Caractéristiques</button>
+        <button id="importanceBtn">Importance</button>
+    </div>
+    <div id="explanation">
+        <p id="textContent">Bienvenue ! Cliquez sur un bouton pour commencer.</p>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Initialisation de la scène Three.js
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000011); // Fond sombre pour un style scientifique
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 10);
+
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // Lumière
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+        scene.add(ambientLight);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(1, 1, 1);
+        scene.add(directionalLight);
+
+        // Groupes pour les sections
+        const introGroup = new THREE.Group();
+        const nucleusGroup = new THREE.Group();
+        const particlesGroup = new THREE.Group();
+        const characteristicsGroup = new THREE.Group();
+        const importanceGroup = new THREE.Group();
+
+        scene.add(introGroup, nucleusGroup, particlesGroup, characteristicsGroup, importanceGroup);
+
+        // Fonction pour créer une sphère (pour quarks, protons, etc.)
+        function createSphere(color, radius = 0.5) {
+            const geometry = new THREE.SphereGeometry(radius, 32, 32);
+            const material = new THREE.MeshLambertMaterial({ color });
+            return new THREE.Mesh(geometry, material);
+        }
+
+        // Fonction pour créer une ligne (pour gluons ou flèches)
+        function createLine(start, end, color = 0xffff00) {
+            const geometry = new THREE.BufferGeometry().setFromPoints([start, end]);
+            const material = new THREE.LineBasicMaterial({ color });
+            return new THREE.Line(geometry, material);
+        }
+
+        // Fonction pour créer une flèche explicative
+        function createArrow(start, end, color = 0xff0000) {
+            const direction = new THREE.Vector3().subVectors(end, start).normalize();
+            const length = start.distanceTo(end);
+            const arrowHelper = new THREE.ArrowHelper(direction, start, length, color);
+            return arrowHelper;
+        }
+
+        // Section Introduction : Texte et visualisation simple
+        const introText = "L'interaction forte est une force fondamentale qui lie les quarks et maintient les noyaux atomiques.";
+        // Ajouter une sphère représentative
+        const introSphere = createSphere(0x00ff00, 1);
+        introGroup.add(introSphere);
+
+        // Section Noyau Atomique : Protons et neutrons
+        const proton1 = createSphere(0xff0000); // Rouge pour proton
+        proton1.position.set(-1, 0, 0);
+        nucleusGroup.add(proton1);
+
+        const neutron1 = createSphere(0x0000ff); // Bleu pour neutron
+        neutron1.position.set(1, 0, 0);
+        nucleusGroup.add(neutron1);
+
+        // Flèche pour répulsion électrique
+        const repulsionArrow = createArrow(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(1, 0, 0), 0xff0000);
+        nucleusGroup.add(repulsionArrow);
+
+        // Section Particules : Quarks et gluons
+        const quark1 = createSphere(0xff0000, 0.2); // Quark up
+        quark1.position.set(-0.5, 0, 0);
+        particlesGroup.add(quark1);
+
+        const quark2 = createSphere(0x0000ff, 0.2); // Quark down
+        quark2.position.set(0.5, 0, 0);
+        particlesGroup.add(quark2);
+
+        // Gluon comme ligne oscillante
+        const gluon = createLine(new THREE.Vector3(-0.5, 0, 0), new THREE.Vector3(0.5, 0, 0), 0xffff00);
+        particlesGroup.add(gluon);
+
+        // Section Caractéristiques : Graphique simple (courbe représentative)
+        // Pour simplicité, une ligne courbe
+        const curvePoints = [];
+        for (let i = 0; i <= 10; i++) {
+            curvePoints.push(new THREE.Vector3(i * 0.1 - 0.5, Math.sin(i * 0.5) * 0.5, 0));
+        }
+        const curveGeometry = new THREE.BufferGeometry().setFromPoints(curvePoints);
+        const curveMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00 });
+        const curve = new THREE.Line(curveGeometry, curveMaterial);
+        characteristicsGroup.add(curve);
+
+        // Section Importance : Atome simple
+        const atomNucleus = createSphere(0x888888, 0.3);
+        importanceGroup.add(atomNucleus);
+        const electron = createSphere(0xffffff, 0.1);
+        electron.position.set(2, 0, 0);
+        importanceGroup.add(electron);
+
+        // Cacher tous les groupes au départ
+        [introGroup, nucleusGroup, particlesGroup, characteristicsGroup, importanceGroup].forEach(group => group.visible = false);
+
+        // Gestion des boutons
+        const buttons = {
+            introBtn: introGroup,
+            nucleusBtn: nucleusGroup,
+            particlesBtn: particlesGroup,
+            characteristicsBtn: characteristicsGroup,
+            importanceBtn: importanceGroup
+        };
+
+        const texts = {
+            introBtn: "Introduction : L'interaction forte est la force qui lie les particules subatomiques, essentielle pour la stabilité des noyaux.",
+            nucleusBtn: "Noyau Atomique : Les protons (rouge) et neutrons (bleu) sont maintenus ensemble malgré la répulsion électrique (flèche rouge).",
+            particlesBtn: "Particules : Les quarks (rouge/bleu) sont liés par des gluons (ligne jaune), formant protons et neutrons.",
+            characteristicsBtn: "Caractéristiques : Force puissante à courte portée, variation avec la distance (courbe verte).",
+            importanceBtn: "Importance : Permet la stabilité de la matière, la fusion stellaire et les applications nucléaires."
+        };
+
+        Object.keys(buttons).forEach(btnId => {
+            document.getElementById(btnId).addEventListener('click', () => {
+                // Cacher tous
+                Object.values(buttons).forEach(group => group.visible = false);
+                // Montrer le sélectionné
+                buttons[btnId].visible = true;
+                // Mettre à jour le texte
+                document.getElementById('textContent').innerText = texts[btnId];
+            });
+        });
+
+        // Animation de boucle
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Animations spécifiques
+            if (nucleusGroup.visible) {
+                nucleusGroup.rotation.y += 0.01; // Rotation du noyau
+            }
+            if (particlesGroup.visible) {
+                gluon.rotation.z += 0.02; // Oscillation du gluon
+                quark1.position.y = Math.sin(Date.now() * 0.005) * 0.1;
+                quark2.position.y = -Math.sin(Date.now() * 0.005) * 0.1;
+            }
+            if (characteristicsGroup.visible) {
+                curve.rotation.y += 0.01;
+            }
+            if (importanceGroup.visible) {
+                electron.position.x = 2 * Math.cos(Date.now() * 0.005);
+                electron.position.z = 2 * Math.sin(Date.now() * 0.005);
+            }
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Redimensionnement
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
